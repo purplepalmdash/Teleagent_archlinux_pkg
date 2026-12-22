@@ -78,3 +78,43 @@
 ## 5. 回归清单（每次升版必跑）
 
 TC-01、TC-02、TC-03、TC-04、TC-05、TC-06、TC-11、TC-12、TC-13 + 验证文档 V1–V6。
+
+---
+
+## 测试记录（2026-12-22，Manjaro / GNOME Wayland / fcitx5 / 内核 7.1.11-zen1）
+
+### P0 结果（Issue #17）
+
+| TC | 结果 | 证据/备注 |
+|---|---|---|
+| TC-01 | PASS | `pacman -U` 干净安装，26 项依赖已齐，无冲突（V4） |
+| TC-02 | PASS* | 会话环境启动（同 desktop `Exec=` 路径 `/usr/bin/teleagent`）窗口正常；用户确认界面可见。严格菜单双击启动可再确认 |
+| TC-03 | PASS | 终端启动贯穿全程；launcher 5 例单元验证过（`TELEAGENT_*` 变量在应用 re-exec 后被清洗，不可作进程环境判据，见 V5.3 说明） |
+| TC-04 | PASS | 原生 Wayland 主进程 cmdline 无 `--ozone-platform`；用户在原生模式下看到窗口并登录成功 |
+| TC-05 | PASS | FORCE_X11 注入 `--ozone-platform=x11`；XWayland 窗口可见且用户可交互（输入手机号/验证码）。残余：正常会话下 FORCE_X11 完整登录未测 |
+| TC-06 | 待用户 | 中文输入实测（实例运行中，待用户在对话输入框试打中文） |
+| TC-11 | PASS | 正常会话启动 → 登录成功（手机+验证码）；`completeLogin source=deeplink` 实证登录回调经 `teleai-cowork://` 协议路由 |
+
+### 登录闪退诊断（2026-12-22 09:08:57，已定性）
+
+- 现象：用户在 FORCE_X11 测试遗留实例中输入手机号+验证码后闪退
+- 根因：core dump（PID 74666，SIGILL/ud2）中 Crashpad 记录
+  `FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:416] GPU process isn't usable. Goodbye.`
+  → Chromium GPU 进程不可用时的主进程自杀陷阱（CHECK 失败，非内存错误）
+- 触发条件：该实例运行于 `env -i` 剥离环境（无 XDG_CURRENT_DESKTOP、软件渲染回退
+  `Compositing: disabled_software`），登录完成跳转时 GPU 进程活动触发 FATAL；
+  全部子线程崩溃时处于空闲（无级联崩溃）
+- 定性：**非打包缺陷**（包文件与上游字节一致，`pacman -Qkk` 0 altered）；正常会话
+  环境启动 + 登录完全正常（用户实证）
+- 若复现的缓解手段：`teleagent --disable-gpu-process-crash-limit` 或 `--disable-gpu`；
+  另上游已发布 3.3.0（内置更新器曾尝试下载 deb 更新→关联 Issue #21）
+
+### 附加发现
+
+- **登录回调依赖协议注册**：`teleai-cowork://` deeplink 是登录完成回调通道
+  （js-log `completeLogin start (source=deeplink)`）。官方 deb 未随附 mime xml，
+  本包补上 `teleagent-mime.xml` 后链路完整闭环（强化 Issue #8 价值）
+- **TC-17（单实例）顺带验证**：`xdg-open teleai-cowork://test` → 应用输出
+  `Another instance is running (already-running, deeplink yes, pid ..., version 3.2.0)`，
+  main log `Second instance detected, focusing existing window` → 单实例聚焦行为正常
+- **TC-09（协议拉起）PASS**：`xdg-open` exit 0，协议路由到应用并转发 deeplink
