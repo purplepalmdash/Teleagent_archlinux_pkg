@@ -66,7 +66,7 @@ sudo pacman -U teleagent-3.2.0-1-x86_64.pkg.tar.zst
 |---|---|---|---|
 | V5.1 | X11 会话启动 | `teleagent` | 窗口出现；进程树含 zygote/renderer；无 `The SUID sandbox helper binary was found, but is not configured correctly` |
 | V5.2 | Wayland 会话启动 | `teleagent`（GNOME/KDE Wayland） | 原生 Wayland 窗口；`TELEAGENT_OZONE_REASON` 未被强制改写 |
-| V5.3 | 强制 X11 逃生门 | `TELEAGENT_FORCE_X11=1 teleagent` | 走 XWayland；`cat /proc/$(pgrep -f 'TeleAgent/teleagent' \| head -1)/environ \| tr '\0' '\n' \| grep TELEAGENT_OZONE_REASON` 输出 `force-x11` |
+| V5.3 | 强制 X11 逃生门 | `TELEAGENT_FORCE_X11=1 teleagent` | 走 XWayland；主进程 cmdline 含 `--ozone-platform=x11`（`ps -o args= -p $(pgrep -f '^/opt/TeleAgent/teleagent' \| head -1)`）。**注意**：应用 re-exec 会清洗环境变量，`/proc/<pid>/environ` 中看不到 `TELEAGENT_*`，不可用作判据 |
 | V5.4 | sandbox 渲染进程 | 启动后 `pgrep -fa 'teleagent --type=zygote\|renderer'` | 渲染进程存在（sandbox 生效标志） |
 | V5.5 | 输入法 | 在输入框用 fcitx5 打中文（另见 TC-06/07） | 中文可输入 |
 | V5.6 | 日志 | `journalctl --user -f` / 终端 stdout | 无致命错误；crashpad 不反复重启 |
@@ -98,3 +98,64 @@ sudo pacman -R teleagent
 
 - V1–V6 全绿 = M2/M3 里程碑达成；任何一项失败 → 对应 Issue 保持 open 并记录复现步骤。
 - 所有输出证据（命令 + 回显）以评论形式贴回对应 Issue。
+
+---
+
+## 验证结果记录（2026-11-02，Manjaro / makepkg 7.1.0 / 内核 7.1.11-zen1）
+
+### V1 构建 —— 通过
+
+- V1.1 `.SRCINFO` 与 `makepkg --printsrcinfo` diff 无差异 ✅
+- V1.2 deb sha256 校验通过（CDN 下载）✅
+- V1.3 `./scripts/build.sh` exit 0，产物 `teleagent-3.2.0-1-x86_64.pkg.tar.zst`（467 MB）✅
+  - 构建期修复两处：① makepkg 7.x 不支持子目录相对路径本地 source → 辅助文件移至仓库根；
+    ② desktop Exec 改写 sed 定界符与模式 `|` 冲突 → 改 `#` 定界符
+- V1.4 `pacman -Qip`：teleagent 3.2.0-1 / x86_64 / 26 项 Depends / Conflicts teleagent-bin ✅
+- V1.5 namcap：仅 6 个 E 级 python-* 告警（python-yaml/packaging/pillow/bs4、requests、
+  defusedxml），均为捆绑技能脚本误报，不新增依赖（证据链见技术文档 §2.1）；无 W 级 ✅
+
+### V2 包内容 —— 通过
+
+- V2.1 `/opt/TeleAgent/` 5330 文件 ✅；V2.2 launcher/desktop/mime 三路径命中 ✅
+- V2.3 chrome-sandbox `-rwsr-xr-x root root` ✅；V2.4 `Exec=/usr/bin/teleagent %U` ✅
+- V2.5 shebang `#!/usr/bin/env bash` ✅；V2.6 desktop-file-validate 无 error ✅
+- V2.7 hicolor 图标 9 个 ✅；V2.8 捆绑 python/node 资源 4085 文件 ✅
+
+### V3 依赖 —— 通过（V3.5 待上游升版）
+
+- V3.1/V3.2 主二进制与 chrome-sandbox `ldd` 无 not found ✅
+- V3.3 NEEDED→depends 映射在分析阶段已逐项核验（26 项，技术文档 §4）✅
+- V3.4 pactree 为可选项，未执行（pacman-contrib 未装）；V3.5 无新版可对比
+
+### V4 安装 —— 通过（V4.7 待桌面目测）
+
+- V4.1 `pacman -Q` = 3.2.0-1 ✅；V4.2 `pacman -Qkk` 5375 files, 0 altered ✅
+- V4.3/V4.4 路径与 setuid 正确 ✅；V4.5 tty 下 `--version` exit 0（无动态链接错误）✅
+- V4.6 MIME 默认处理器 = teleagent.desktop ✅；V4.7 应用菜单目测留待 TC 阶段
+
+### V5 启动 —— 核心通过
+
+- **launcher 单元验证**（stub 替换 exec，5 例全过）：默认注入 reason=default；
+  FORCE_X11 注入 `--ozone-platform=x11` + reason=force-x11；显式 ozone 透传；
+  IME 探测 fcitx5→fcitx、ibus→ibus、已设 GTK_IM_MODULE 一律尊重 ✅
+- V5.2 原生 Wayland GUI 启动：主进程 + 3 zygote + gpu-process + 5 renderer + utility
+  全部存活 → 沙箱与渲染正常 ✅
+- V5.3 FORCE_X11 GUI 启动（XWayland :0 + mutter Xauth）：12 子进程存活，主进程
+  cmdline 含 `--ozone-platform=x11`，无 XOpenDisplay/授权错误 ✅
+- V5.4 渲染进程存在（zygote/renderer 计数见上）✅
+- V5.1 纯 X11 会话：本机无纯 X11 会话，未实测；X11 代码路径已由 FORCE_X11 覆盖
+- V5.5 IME 图形实测 / V5.6 长期运行观察：留待 TC 阶段（#17）
+- 观察项：① 强制终止（SIGTERM→超时）时应用有 SIGILL core dump，属 Electron 退出
+  路径问题，非打包引入；② 应用 re-exec 清洗环境变量（诊断方法已相应修正）
+
+### V6 卸载 —— 通过
+
+- V6.1–V6.3 `/opt/TeleAgent`、`/usr/bin/teleagent`、desktop、图标、
+  `/etc/mimepackages/teleagent.xml`、metainfo 全部删除，无残留 ✅
+- V6.4 MIME 注册注销（query 返回空）✅
+- 附加：本地包重装成功，MIME 重新注册 ✅（V6.5 孤儿包检查为可选项，未执行）
+
+### 结论
+
+V1–V6 机器可判定项全部通过；剩余人工/桌面项（V4.7、V5.1、V5.5、V5.6、V7）
+归入 M4 测试阶段（Issue #17/#18）执行。

@@ -25,8 +25,8 @@
 | TC-01 | P0 | 干净系统，已构建包 | `sudo pacman -U teleagent-*.pkg.tar.zst` | 安装成功，依赖自动装齐，无冲突 |
 | TC-02 | P0 | TC-01 | 应用菜单搜索 "TeleAgent" 启动 | 图标正确、窗口标题 TeleAgent、无报错弹窗 |
 | TC-03 | P0 | TC-01 | 终端 `teleagent` | 同上；`TELEAGENT_LAUNCHER_USED=1` 环境生效（日志/进程环境可见） |
-| TC-04 | P0 | Wayland 会话 | 启动后检查进程 environ `TELEAGENT_OZONE_REASON` | `default` 或 `explicit`（未被静默强制 x11）；窗口为原生 Wayland |
-| TC-05 | P0 | Wayland 会话 | `TELEAGENT_FORCE_X11=1 teleagent` | `TELEAGENT_OZONE_REASON=force-x11`；窗口经 XWayland（`xlsclients`/窗口属性可证） |
+| TC-04 | P0 | Wayland 会话 | 启动后检查主进程 cmdline（`ps -o args=`） | 不含 `--ozone-platform=x11`（默认原生 Wayland，无强制注入）；窗口为原生 Wayland（用户目测）。**注意**：应用 re-exec 会清洗 environ，`TELEAGENT_*` 变量不可作判据 |
+| TC-05 | P0 | Wayland 会话 | `TELEAGENT_FORCE_X11=1 teleagent` | 主进程 cmdline 含 `--ozone-platform=x11`；窗口经 XWayland（`xlsclients`/窗口属性可证） |
 | TC-06 | P0 | fcitx5 运行 | 应用输入框打中文 | 候选窗正常、上屏正确（launcher GTK_IM_MODULE=fcitx 生效） |
 | TC-07 | P1 | ibus 运行 | 同上 | 中文可输入 |
 | TC-08 | P1 | 已登录 | 检查系统托盘图标（若装 libappindicator-gtk3） | 图标出现、菜单可用；未装时应用不崩溃（optdepends 缺失为可接受降级） |
