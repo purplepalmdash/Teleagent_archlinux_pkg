@@ -1,0 +1,15 @@
+# 官方安装包：体积大（~380MB）且为上游专有二进制，绝不入库。
+# 用 scripts/fetch-source.sh 按需下载并校验。
+*.deb
+
+# makepkg 构建产物
+src/
+pkg/
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+*.pkg.tar.xz
+makepkg.log
+
+# 本地工作笔记（不发布）
+notes/
+.local/

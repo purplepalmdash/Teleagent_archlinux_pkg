@@ -1,0 +1,92 @@
+# Teleagent_archlinux_pkg
+
+将中国电信自研 AI 办公助手 **TeleAgent（星辰超级智能体桌面版）** 从官方 `.deb` 安装包
+重新打包为 **Arch Linux** 可用的原生 pacman 包，让 Arch / Manjaro / EndeavourOS 等
+Arch 系发行版用户无需 deb 兼容层即可安装运行。
+
+> 上游官方 Linux 版仅面向信创环境（银河麒麟 / 统信 UOS）发布 `.deb` 包，
+> 不提供 Arch Linux 支持。本项目是社区性的**发行版格式转换**，不修改上游任何二进制。
+
+## 项目状态
+
+🚧 进行中 —— 文档与打包骨架已就绪，正在按 [GitHub Issues](https://github.com/purplepalmdash/Teleagent_archlinux_pkg/issues)
+看板逐项实现（需求 → Issue → 实现 → 验证 → 关闭）。
+
+| 上游版本 | 打包状态 |
+|---|---|
+| TeleAgent 3.2.0 (x86_64) | PKGBUILD 草案完成，待构建验证 |
+
+## 快速开始
+
+```bash
+# 1. 获取官方 deb 并校验 sha256（不会把 deb 提交进仓库）
+./scripts/fetch-source.sh 3.2.0
+
+# 2. 构建 pacman 包
+./scripts/build.sh          # 等价于 makepkg -sfc
+
+# 3. 安装
+sudo pacman -U teleagent-3.2.0-1-x86_64.pkg.tar.zst
+
+# 4. 启动
+teleagent
+```
+
+## 仓库结构
+
+```
+.
+├── PKGBUILD                  # makepkg 构建脚本（核心交付物）
+├── .SRCINFO                  # PKGBUILD 元数据（makepkg --printsrcinfo 生成）
+├── files/
+│   ├── teleagent-launcher.sh # /usr/bin/teleagent 启动器（IME/Wayland 兼容）
+│   └── teleagent-mime.xml    # teleai-cowork:// 协议注册（deb 包缺失，此处补齐）
+├── scripts/
+│   ├── fetch-source.sh       # 从官方 CDN 下载 deb + sha256 校验
+│   └── build.sh              # makepkg 封装
+├── docs/
+│   ├── 01-requirements.md    # 需求文档
+│   ├── 02-technical.md       # 技术文档（deb 解剖 + 依赖映射）
+│   ├── 03-implementation.md  # 实现文档
+│   ├── 04-verification.md    # 验证文档
+│   └── 05-testing.md         # 测试文档
+└── README.md
+```
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [需求文档](docs/01-requirements.md) | 目标、范围、功能/非功能需求、里程碑与 Issue 映射 |
+| [技术文档](docs/02-technical.md) | deb 包解剖、维护脚本分析、Debian→Arch 依赖映射（实测）、下载源、风险 |
+| [实现文档](docs/03-implementation.md) | 方案选型、PKGBUILD 设计、启动器设计、升级流程 |
+| [验证文档](docs/04-verification.md) | 构建/安装/运行/卸载的逐项验证命令与期望输出 |
+| [测试文档](docs/05-testing.md) | 测试环境矩阵、测试用例、通过标准 |
+
+## 与 AUR `teleagent-bin` 的关系
+
+AUR 已有 [teleagent-bin](https://aur.archlinux.org/packages/teleagent-bin)（3.1.1），
+走的是「剥离捆绑 Electron、改用系统 electron43 + 系统 python」的路线。
+本项目走**自包含路线**：完整保留上游 `/opt/TeleAgent` 布局与捆绑运行时，
+对上游改动最小、版本升级最省事。两者安装路径与命令入口冲突，本包声明
+`conflicts=('teleagent-bin')`。详见[技术文档 §7](docs/02-technical.md)。
+
+## 法律与许可声明
+
+- TeleAgent 应用本体为**中国电信 proprietary 软件**（版权：中电信人工智能科技（北京）有限公司），
+  本仓库**不 redistributes 任何上游二进制**：`.deb` 被 `.gitignore` 排除，
+  构建时由 `scripts/fetch-source.sh` 从官方 CDN 下载并做 sha256 校验。
+- 上游许可条款见官方页面：<https://www.teleai.com.cn/doc/xewi3C5y15p87wcRIKfH/GJet9K8NKJrIKnz1hYuK>
+- 本仓库自身的脚本与文档以 [MIT](LICENSE) 发布。
+
+## 开发工作流
+
+1. 需求落盘为 `docs/01-requirements.md` 中的 FR/NFR 条目；
+2. 每条需求拆为一个 GitHub Issue（标签 + 里程碑）；
+3. 实现提交以 `Closes #N` 关联并关闭 Issue；
+4. 按 `docs/04-verification.md` / `docs/05-testing.md` 验证后在 Issue 附证据。
+
+## 环境
+
+- 开发/测试机：Manjaro Linux（Arch 系），x86_64，kernel 7.x zen
+- 构建工具：pacman / makepkg / bsdtar（binutils `ar` 亦可）
