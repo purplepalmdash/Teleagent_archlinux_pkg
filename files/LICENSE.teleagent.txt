@@ -1,0 +1,14 @@
+TeleAgent 星辰超级智能体桌面版
+版权及商标属中电信人工智能科技（北京）有限公司（中国电信）。
+
+本目录内容（/opt/TeleAgent）由官方 .deb 安装包原样解包而来，属上游
+proprietary 软件， NOT 开源，不受本仓库 MIT 许可证约束，亦不随本仓库
+分发——pacman 包由官方 CDN 下载的 .deb 现场构建生成。
+
+上游许可条款:
+  https://www.teleai.com.cn/doc/xewi3C5y15p87wcRIKfH/GJet9K8NKJrIKnz1hYuK
+
+应用内含第三方组件的许可声明:
+  LICENSE.electron.txt          (Electron/Chromium 项目)
+  LICENSES.chromium.html        (Chromium 完整第三方许可清单)
+  resources/python、resources/node 目录内各自带 LICENSE

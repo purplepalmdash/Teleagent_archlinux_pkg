@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- teleai-cowork:// 协议注册。
+     官方 deb 的 desktop 文件声明了 MimeType=x-scheme-handler/teleai-cowork
+     但未提供本 xml（协议实际未注册）；本文件为 Arch 重打包的增量修复（FR-04）。
+     安装至 /usr/share/mime/packages/teleagent.xml，由 pacman 触发 update-mime-database。 -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="x-scheme-handler/teleai-cowork">
+    <comment>TeleAgent cowork protocol URL</comment>
+    <comment xml:lang="zh-CN">TeleAgent 协同协议链接</comment>
+  </mime-type>
+</mime-info>
