@@ -66,6 +66,7 @@ teleagent
 | [实现文档](docs/03-implementation.md) | 方案选型、PKGBUILD 设计、启动器设计、升级流程 |
 | [验证文档](docs/04-verification.md) | 构建/安装/运行/卸载的逐项验证命令与期望输出 |
 | [测试文档](docs/05-testing.md) | 测试环境矩阵、测试用例、通过标准 |
+| [决策记录](docs/06-decisions.md) | 自动更新策略（DR-001）、AUR 提交评估（DR-002） |
 
 ## 与 AUR `teleagent-bin` 的关系
 
