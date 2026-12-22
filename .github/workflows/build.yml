@@ -1,0 +1,102 @@
+name: build
+
+# CI 覆盖验证文档 V1.1/V1.3/V1.4/V1.5 + V2 关键项（机器可判定子集）。
+# 在官方 archlinux 容器内以非 root 用户构建（makepkg 拒绝 root）。
+# 注意：不上传 .deb 源包（专有，见 .gitignore / LICENSE 说明），仅上传构建产物。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install toolchain & build user
+        run: |
+          pacman -Syu --noconfirm base-devel libarchive namcap desktop-file-utils sudo
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chmod 440 /etc/sudoers.d/builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      - name: Cache upstream .deb (gitignored, sha256-verified at build)
+        uses: actions/cache@v4
+        with:
+          path: TeleAgent-*.deb
+          key: deb-${{ hashFiles('PKGBUILD') }}
+
+      - name: V1.1 SRCINFO in sync with PKGBUILD
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          sudo -u builder -H bash -c 'cd "$1" && makepkg --printsrcinfo' _ "$GITHUB_WORKSPACE" > /tmp/srcinfo.check
+          diff -u .SRCINFO /tmp/srcinfo.check
+
+      - name: V1.3 Build package
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          sudo -u builder -H bash -c 'cd "$1" && ./scripts/build.sh' _ "$GITHUB_WORKSPACE"
+
+      - name: V1.4 Package metadata
+        run: |
+          pkg=$(ls "$GITHUB_WORKSPACE"/teleagent-*-x86_64.pkg.tar.zst)
+          pacman -Qip "$pkg" | tee /tmp/qip.txt
+          grep -Eq '^Name\s*:\s*teleagent$' /tmp/qip.txt
+          grep -Eq '^Version\s*:\s*3\.2\.0-1$' /tmp/qip.txt
+          grep -Eq '^Architecture\s*:\s*x86_64$' /tmp/qip.txt
+          grep -q 'teleagent-bin' /tmp/qip.txt   # conflicts
+          # 26 项运行时依赖抽查（完整清单见 PKGBUILD / 技术文档 §4.3）
+          for d in gtk3 nss mesa pango glib2 systemd-libs hicolor-icon-theme; do
+            grep -q "$d" /tmp/qip.txt || { echo "缺少依赖: $d"; exit 1; }
+          done
+
+      - name: V1.5 namcap gate (仅允许已定性的捆绑 python 误报)
+        run: |
+          pkg=$(ls "$GITHUB_WORKSPACE"/teleagent-*-x86_64.pkg.tar.zst)
+          namcap "$pkg" > /tmp/namcap.txt 2>&1 || true
+          cat /tmp/namcap.txt
+          unexpected=$(grep -E '^E:' /tmp/namcap.txt \
+            | grep -vE 'python-(yaml|packaging|pillow|beautifulsoup4)|: requests$|defusedxml' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::出现未定性的 namcap E 级告警："
+            echo "$unexpected"
+            exit 1
+          fi
+
+      - name: V2 Package content spot checks
+        run: |
+          pkg=$(ls "$GITHUB_WORKSPACE"/teleagent-*-x86_64.pkg.tar.zst)
+          # V2.1 文件量级
+          n=$(bsdtar -tf "$pkg" | grep -c '^opt/TeleAgent/')
+          [ "$n" -gt 5000 ] || { echo "opt/TeleAgent 文件数异常: $n"; exit 1; }
+          # V2.3 setuid 位保留
+          bsdtar -tvf "$pkg" | grep ' opt/TeleAgent/chrome-sandbox$' | grep -q 'rws'
+          # V2.4 desktop Exec 改写
+          bsdtar -xOf "$pkg" usr/share/applications/teleagent.desktop | grep -q '^Exec=/usr/bin/teleagent %U'
+          # V2.5 launcher
+          bsdtar -xOf "$pkg" usr/bin/teleagent | head -1 | grep -q '^#!/usr/bin/env bash'
+          echo "V2 spot checks OK (files=$n)"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: teleagent-3.2.0-1-x86_64
+          path: '*.pkg.tar.zst'
+          if-no-files-found: error
+          retention-days: 14

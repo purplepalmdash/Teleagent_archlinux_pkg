@@ -9,12 +9,15 @@ Arch 系发行版用户无需 deb 兼容层即可安装运行。
 
 ## 项目状态
 
-🚧 进行中 —— 文档与打包骨架已就绪，正在按 [GitHub Issues](https://github.com/purplepalmdash/Teleagent_archlinux_pkg/issues)
-看板逐项实现（需求 → Issue → 实现 → 验证 → 关闭）。
+🚧 进行中 —— 按 [GitHub Issues](https://github.com/purplepalmdash/Teleagent_archlinux_pkg/issues)
+看板逐项推进（需求 → Issue → 实现 → 验证 → 关闭）。
 
 | 上游版本 | 打包状态 |
 |---|---|
-| TeleAgent 3.2.0 (x86_64) | PKGBUILD 草案完成，待构建验证 |
+| TeleAgent 3.2.0 (x86_64) | ✅ 构建成功；V1–V6 验证全绿（2026-12-22）；P0 测试 6/7 过（余中文输入实测）；CI 已接入 |
+
+CI：`.github/workflows/build.yml` 在官方 archlinux 容器内自动执行
+V1.1/V1.3/V1.4/V1.5 + V2 关键项检查并上传构建产物（14 天保留）。
 
 ## 快速开始
 
@@ -38,6 +41,7 @@ teleagent
 .
 ├── PKGBUILD                  # makepkg 构建脚本（核心交付物）
 ├── .SRCINFO                  # PKGBUILD 元数据（makepkg --printsrcinfo 生成）
+├── .github/workflows/build.yml  # CI：archlinux 容器内构建 + V1/V2 检查
 ├── teleagent-launcher.sh     # /usr/bin/teleagent 启动器（IME/Wayland 兼容）
 ├── teleagent-mime.xml        # teleai-cowork:// 协议注册（deb 包缺失，此处补齐）
 ├── LICENSE.teleagent.txt     # 上游 proprietary 许可说明（装入 /usr/share/licenses）
