@@ -30,8 +30,8 @@
 |---|---|
 | `PKGBUILD` | makepkg 主脚本：source 官方 deb + 本地 files/，package() 组装 pkgdir |
 | `.SRCINFO` | `makepkg --printsrcinfo` 生成，入库（为将来 AUR 提交预留） |
-| `files/teleagent-launcher.sh` | 安装为 `/usr/bin/teleagent`；移植上游 postinst launcher 的 x86_64 相关逻辑 |
-| `files/teleagent-mime.xml` | 注册 `x-scheme-handler/teleai-cowork`（deb 缺失的增量修复） |
+| `teleagent-launcher.sh` | 安装为 `/usr/bin/teleagent`；移植上游 postinst launcher 的 x86_64 相关逻辑 |
+| `teleagent-mime.xml` | 注册 `x-scheme-handler/teleai-cowork`（deb 缺失的增量修复） |
 | `scripts/fetch-source.sh` | 下载指定版本 deb 到仓库根并校验 sha256（本地迭代用；PKGBUILD 正式构建仍走 source URL 自动下载） |
 | `scripts/build.sh` | `makepkg -sfc` 封装（装依赖检查、产物提示） |
 | `docs/` | 需求/技术/实现/验证/测试五文档 |
@@ -56,7 +56,7 @@
 ```bash
 source_x86_64=("TeleAgent-${pkgver}-amd64.deb::https://cdn01.teleai.com.cn/packages/${pkgver}/TeleAgent-${pkgver}-amd64.deb")
 sha256sums_x86_64=('af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74')
-source=(files/teleagent-launcher.sh files/teleagent-mime.xml)
+source=(... 'teleagent-launcher.sh' 'teleagent-mime.xml' 'LICENSE.teleagent.txt')  # 本地 source 与 PKGBUILD 平级
 ```
 
 - 版本锁定 CDN 地址（技术文档 §6），不用滚动 redirect 端点；
@@ -138,7 +138,7 @@ GUI 运行验证不适合 CI，留人工（测试文档）。
 | 步骤 | 产出 | Issue |
 |---|---|---|
 | S1 文档基线 | docs/ + README + LICENSE | M1 各 docs Issue |
-| S2 launcher + mime | files/ 两文件 | packaging Issue |
+| S2 launcher + mime | 仓库根两文件（makepkg 7.x 本地 source 须与 PKGBUILD 平级） | packaging Issue |
 | S3 PKGBUILD 草案 + fetch/build 脚本 | PKGBUILD、.SRCINFO、scripts/ | packaging/build Issue |
 | S4 本机构建通过 | teleagent-3.2.0-1-x86_64.pkg.tar.zst | verify Issue |
 | S5 安装/启动/卸载验证 | 验证记录（贴 Issue） | verify Issue |

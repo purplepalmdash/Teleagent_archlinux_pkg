@@ -38,9 +38,9 @@ teleagent
 .
 ├── PKGBUILD                  # makepkg 构建脚本（核心交付物）
 ├── .SRCINFO                  # PKGBUILD 元数据（makepkg --printsrcinfo 生成）
-├── files/
-│   ├── teleagent-launcher.sh # /usr/bin/teleagent 启动器（IME/Wayland 兼容）
-│   └── teleagent-mime.xml    # teleai-cowork:// 协议注册（deb 包缺失，此处补齐）
+├── teleagent-launcher.sh     # /usr/bin/teleagent 启动器（IME/Wayland 兼容）
+├── teleagent-mime.xml        # teleai-cowork:// 协议注册（deb 包缺失，此处补齐）
+├── LICENSE.teleagent.txt     # 上游 proprietary 许可说明（装入 /usr/share/licenses）
 ├── scripts/
 │   ├── fetch-source.sh       # 从官方 CDN 下载 deb + sha256 校验
 │   └── build.sh              # makepkg 封装

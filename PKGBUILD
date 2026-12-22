@@ -59,11 +59,13 @@ optdepends=(
     'libappindicator-gtk3: 托盘图标支持（对应 deb Recommends libappindicator3-1；AUR 包）'
 )
 
+# 注意：makepkg 7.x 的本地 source 必须与 PKGBUILD 平级（不支持子目录相对路径），
+# 故 launcher/mime/license 文件置于仓库根目录。
 source=(
     "TeleAgent-${pkgver}-amd64.deb::https://cdn01.teleai.com.cn/packages/${pkgver}/TeleAgent-${pkgver}-amd64.deb"
-    'files/teleagent-launcher.sh'
-    'files/teleagent-mime.xml'
-    'files/LICENSE.teleagent.txt'
+    'teleagent-launcher.sh'
+    'teleagent-mime.xml'
+    'LICENSE.teleagent.txt'
 )
 sha256sums=(
     'af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74'
@@ -98,15 +100,15 @@ package() {
     #    与官方 deb postinst 的 sed 行为一致）
     install -Dm644 "${_extract}/usr/share/applications/teleagent.desktop" \
         "${pkgdir}/usr/share/applications/teleagent.desktop"
-    sed -i -E 's|^Exec=/opt/TeleAgent/teleagent( |$)|Exec=/usr/bin/teleagent\1|' \
+    sed -i -E 's#^Exec=/opt/TeleAgent/teleagent( |$)#Exec=/usr/bin/teleagent\1#' \
         "${pkgdir}/usr/share/applications/teleagent.desktop"
 
     # 5) 命令行入口：launcher（IME 探测 + Wayland 策略，docs/03-implementation.md §4）
-    install -Dm755 "${srcdir}/files/teleagent-launcher.sh" \
+    install -Dm755 "${srcdir}/teleagent-launcher.sh" \
         "${pkgdir}/usr/bin/teleagent"
 
     # 6) teleai-cowork:// 协议注册（deb 包缺失的增量修复，FR-04）
-    install -Dm644 "${srcdir}/files/teleagent-mime.xml" \
+    install -Dm644 "${srcdir}/teleagent-mime.xml" \
         "${pkgdir}/usr/share/mime/packages/teleagent.xml"
 
     # 7) 图标：hicolor 全尺寸原样
@@ -116,7 +118,7 @@ package() {
     # 8) 文档与许可说明
     install -Dm644 "${_extract}/usr/share/doc/teleagent/changelog.gz" \
         "${pkgdir}/usr/share/doc/teleagent/changelog.gz"
-    install -Dm644 "${srcdir}/files/LICENSE.teleagent.txt" \
+    install -Dm644 "${srcdir}/LICENSE.teleagent.txt" \
         "${pkgdir}/usr/share/licenses/teleagent/LICENSE"
 
     # 9) 清理解包临时目录

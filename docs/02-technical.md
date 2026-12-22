@@ -107,6 +107,25 @@ postrm：卸载时清理 launcher、libgbm-compat、AppArmor profile——Arch �
 - `super-agent-code` / `ais` 为运行时可能拉取的组件包（带校验和），意味着**部分功能需联网**；
 - 推论：Arch 打包**不需要** AUR `teleagent-bin` 那一长串 `python-*` 系统依赖。
 
+### 2.1 技能脚本的 Python 依赖（namcap E 级告警处置，2026-12-22 实测）
+
+`namcap` 对产物报 6 个 E 级告警（python-yaml/packaging/pillow/beautifulsoup4/
+requests/defusedxml），全部来自 `resources/skills/*/scripts/*.py` 的 import 扫描与
+node-gyp 的 pylib。**处置：不增加系统 python-* 依赖，判定为误报**，证据链：
+
+1. 技能脚本 shebang 为 `#!/usr/bin/env python3`，而应用通过 `getPythonCommandDirsFn`
+   （app.asar 内实证）+ `runtimes.version.json` 的 `pythonDir` 把捆绑
+   `resources/python/bin/`（含 `python3`/`pip`）注入 PATH → env 解析到捆绑解释器；
+2. 捆绑 site-packages 仅含 pip 26.0.1，但各技能自带 `requirements.txt`，
+   注释明写“安装: pip install -r requirements.txt”——依赖设计为**运行时按需自装**；
+3. app.asar 内有“可写白名单内，npm install / pip install --user 不会被拦”的注释，
+   证实应用沙箱显式放行 pip 安装；
+4. 捆绑 `python3.12` 在本机 `ldd` 无 not found（仅依赖系统 glibc 等基础库）；
+5. node-gyp 仅在建原生模块时触发，node-pty 等已带 prebuild，正常路径不走 gyp。
+
+运行时复核项（TC-11 附加）：跑一个依赖 PIL/requests 的技能任务，观察应用是否
+自动 pip 安装并成功执行；若失败再评估 optdepends 方案。
+
 ## 3. 主二进制动态依赖（实测）
 
 `readelf -d /opt/TeleAgent/teleagent` 的 NEEDED（去系统伪库后 31 项）：

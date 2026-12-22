@@ -13,7 +13,7 @@
 | V1.2 | `./scripts/fetch-source.sh 3.2.0`（离线迭代用）或留空给 makepkg 自动下载 | 输出 `sha256 校验通过`；deb 落在仓库根 |
 | V1.3 | `./scripts/build.sh`（= `makepkg -sfc`） | exit 0；无 ERROR；产物 `teleagent-3.2.0-1-x86_64.pkg.tar.zst` 存在 |
 | V1.4 | `pacman -QIp teleagent-3.2.0-1-x86_64.pkg.tar.zst` | Name/Version/Depends 与 PKGBUILD 一致；Depends 含技术文档 §4.3 全部 26 项 |
-| V1.5 | `namcap teleagent-3.2.0-1-x86_64.pkg.tar.zst` | 无 E 级（缺依赖/坏路径）告警；W 级逐条人工评审并记录处置 |
+| V1.5 | `namcap teleagent-3.2.0-1-x86_64.pkg.tar.zst` | E 级告警逐条处置：python-* 模块类 E 级为**已判定误报**（证据链见技术文档 §2.1：捆绑 python+pip 运行时自装）；其余 E 级（真缺库/坏路径）必须修复；W 级（glibc/libgcc/nspr 隐式满足、libnotify 等“可能不需要”）记录处置理由后可接受 |
 
 ## V2 包内容验证（FR-03/04/06，NFR-01/03）
 
