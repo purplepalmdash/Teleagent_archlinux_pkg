@@ -48,6 +48,15 @@ jobs:
           key: deb-${{ hashFiles('PKGBUILD') }}
           restore-keys: deb-
 
+      - name: Pre-download & verify upstream .deb（断点续传+重试）
+        # run #2 教训：makepkg 内置下载在 91% 处被 CDN 重置（跨境传输）。
+        # 预下载用 fetch-source.sh（--retry-all-errors + -C - 续传 + sha256 硬校验），
+        # makepkg 发现已存在且校验通过的 source 文件后不再重复下载。
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          VER=$(grep -m1 '^pkgver=' PKGBUILD | cut -d= -f2)
+          ./scripts/fetch-source.sh "$VER"
+
       - name: V1.1 SRCINFO in sync with PKGBUILD
         run: |
           cd "$GITHUB_WORKSPACE"

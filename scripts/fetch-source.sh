@@ -30,7 +30,9 @@ if [ -f "$OUT" ] && [ -n "$EXPECT" ]; then
 fi
 
 echo "下载: ${URL}"
-curl -fL --retry 3 -o "${OUT}.part" "${URL}"
+# --retry-all-errors + -C -：跨境大文件传输易被中间设备重置（实测 GitHub Actions
+# 美国 runner 在 91% 处 connection reset），断点续传 + 全错误重试保证最终完成。
+curl -fL --retry 8 --retry-delay 3 --retry-all-errors -C - -o "${OUT}.part" "${URL}"
 mv "${OUT}.part" "${OUT}"
 
 if [ -n "$EXPECT" ]; then
