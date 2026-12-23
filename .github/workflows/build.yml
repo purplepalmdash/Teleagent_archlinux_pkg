@@ -29,6 +29,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Compute package identity
+        # 从 PKGBUILD 派生包名/版本，避免硬编码
+        # （run #12 教训：V1.4 硬编码 3.2.0-1 导致 3.3.0 构建失败）
+        run: |
+          PKGVER=$(grep -m1 '^pkgver=' PKGBUILD | cut -d= -f2 | tr -d '[:space:]')
+          PKGREL=$(grep -m1 '^pkgrel=' PKGBUILD | cut -d= -f2 | tr -d '[:space:]')
+          echo "PKG_VER=${PKGVER}-${PKGREL}" >> "$GITHUB_ENV"
+          echo "PKG_ARTIFACT=teleagent-${PKGVER}-${PKGREL}-x86_64" >> "$GITHUB_ENV"
+
       - name: Install toolchain, runtime deps & build user
         run: |
           # 预装全部运行时依赖（从 .SRCINFO 解析，避免双份清单维护）：
@@ -80,7 +89,7 @@ jobs:
           pkg=$(ls "$GITHUB_WORKSPACE"/teleagent-*-x86_64.pkg.tar.zst)
           pacman -Qip "$pkg" | tee /tmp/qip.txt
           grep -Eq '^Name\s*:\s*teleagent$' /tmp/qip.txt
-          grep -Eq '^Version\s*:\s*3\.2\.0-1$' /tmp/qip.txt
+          grep -Eq "^Version\s*:\s*${PKG_VER}$" /tmp/qip.txt
           grep -Eq '^Architecture\s*:\s*x86_64$' /tmp/qip.txt
           grep -q 'teleagent-bin' /tmp/qip.txt   # conflicts
           # 26 项运行时依赖抽查（完整清单见 PKGBUILD / 技术文档 §4.3）
@@ -118,8 +127,7 @@ jobs:
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
-          # 注意：版本号变更时同步更新 release job 的 download-artifact name
-          name: teleagent-3.2.0-1-x86_64
+          name: ${{ env.PKG_ARTIFACT }}
           path: '*.pkg.tar.zst'
           if-no-files-found: error
           retention-days: 14
@@ -140,10 +148,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Compute package identity
+        run: |
+          PKGVER=$(grep -m1 '^pkgver=' PKGBUILD | cut -d= -f2 | tr -d '[:space:]')
+          PKGREL=$(grep -m1 '^pkgrel=' PKGBUILD | cut -d= -f2 | tr -d '[:space:]')
+          echo "PKG_ARTIFACT=teleagent-${PKGVER}-${PKGREL}-x86_64" >> "$GITHUB_ENV"
+
       - name: Download package artifact
         uses: actions/download-artifact@v4
         with:
-          name: teleagent-3.2.0-1-x86_64
+          name: ${{ env.PKG_ARTIFACT }}
 
       - name: Generate sha256sums.txt
         run: |
