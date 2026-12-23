@@ -92,7 +92,7 @@ TC-01、TC-02、TC-03、TC-04、TC-05、TC-06、TC-11、TC-12、TC-13 + 验证�
 | TC-03 | PASS | 终端启动贯穿全程；launcher 5 例单元验证过（`TELEAGENT_*` 变量在应用 re-exec 后被清洗，不可作进程环境判据，见 V5.3 说明） |
 | TC-04 | PASS | 原生 Wayland 主进程 cmdline 无 `--ozone-platform`；用户在原生模式下看到窗口并登录成功 |
 | TC-05 | PASS | FORCE_X11 注入 `--ozone-platform=x11`；XWayland 窗口可见且用户可交互（输入手机号/验证码）。残余：正常会话下 FORCE_X11 完整登录未测 |
-| TC-06 | 待用户 | 中文输入实测（实例运行中，待用户在对话输入框试打中文） |
+| TC-06 | ✅ PASS | 中文输入实测：用户在真实 GNOME 会话的 X11 实例对话输入框用 fcitx5 打中文，候选窗正常、上屏正确（用户确认 2026-11-07） |
 | TC-11 | PASS | 正常会话启动 → 登录成功（手机+验证码）；`completeLogin source=deeplink` 实证登录回调经 `teleai-cowork://` 协议路由 |
 
 ### 登录闪退诊断（2026-12-22 09:08:57，已定性）
