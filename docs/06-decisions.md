@@ -104,24 +104,22 @@
 
 ---
 
-## DR-004 上游版本监听自动化：检测自动、发布人工（Issue #27）
+## DR-004 上游版本监听：自动检测撤销，用户输入（Issue #27）
 
-### 设计
-`.github/workflows/watch-upstream.yml`：
-- **触发**：每日 03:23 UTC cron + `workflow_dispatch`（可指定版本强制检查）。
-- **探测**：官方滚动 latest redirect 接口 → 302 URL 解析版本号；
-  接口不可达时静默跳过（warning，明日重试），不误报。
-- **比较**：`sort -V`；仅当 new > cur 时动作（不回退、不重复）。
-- **动作**：自动开 Issue（标题含版本号去重；`upstream-update` 标签），
-  附下载 URL 与完整升级流程清单（参考 v3.3.0 先例）。
+### 决定（2026-12-22，用户决策）
+`watch-upstream.yml` 自动监听工作流**撤销并删除**。
+上游版本信息由用户输入；CI 只负责云端编译与发布自动化
+（build.yml：push/tag 触发 + QA 门禁 + Release + versions 快照分支）。
 
-### 边界（为什么不完全自动）
-1. **专有软件**：bump 意味着分发新版本上游二进制，需人工确认官方源/许可未变。
-2. **QA 门禁**：新版本可能改变 deb 结构（postinst/依赖/文件布局），
-   需人工 diff 分析与验证（V1–V6 + TC），CI 自动验证不能替代。
-3. **发布节奏**：tag/Release 是对外承诺，保留人工闸门。
+### 历史（留档）
+曾完成实现并双路径验证通过（自动探测无新版 → 无动作；
+强制 version=9.9.9 → 自动建 Issue，run #11）。用户改变主意：
+- 上游信息输入由用户负责（避免自动探测的不确定性与测试单维护成本）；
+- 原“检测自动、发布人工”边界收紧为“检测人工、构建/发布自动”。
 
-自动化覆盖“发现→建单→流程清单”，人工负责“确认→bump→验证→发布”。
-
-### 现状
-- watch-upstream.yml 已就位；首次实际探测待下次 cron/手动触发验证。
+### 升级流程（用户提供版本号）
+1. 用户提供新版本号（或官方下载 URL）；
+2. `fetch-source.sh <ver>` 拉取并硬校验 sha256 → 登记基线表；
+3. diff deb 结构（control/postinst/文件树/runtimes）→ bump PKGBUILD/.SRCINFO；
+4. 构建 + V1–V6 + TC-12 升级验证；
+5. push main → tag `v<ver>-<pkgrel>` → CI 自动完成 Release + versions/<ver> 分支。

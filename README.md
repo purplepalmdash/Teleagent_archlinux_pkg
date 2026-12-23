@@ -20,8 +20,8 @@ Arch 系发行版用户无需 deb 兼容层即可安装运行。
 CI：`.github/workflows/build.yml` 在官方 archlinux 容器内自动执行
 V1.1/V1.3/V1.4/V1.5 + V2 关键项检查并上传构建产物（14 天保留）。
 推送 `v*` tag 自动创建 GitHub Release（附 pkg + sha256sums.txt）并推
-`versions/<pkgver>` 快照分支（#25/#26）；`watch-upstream.yml` 每日
-探测上游新版本并自动开 Issue（#27）。
+`versions/<pkgver>` 快照分支（#25/#26）。上游版本信息由用户输入
+（见 DR-004），CI 只负责云端编译与发布自动化。
 
 ## 快速开始
 
