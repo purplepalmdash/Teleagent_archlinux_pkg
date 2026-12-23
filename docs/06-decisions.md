@@ -70,3 +70,56 @@
 
 ### 重估触发条件
 上游官方提供 Arch 包或更换分发格式时，评估是否下架/适配。
+
+---
+
+## DR-003 版本分支策略：tag 为权威锚点，versions/<ver> 为快照分支（Issue #25）
+
+### 背景
+用户提出“针对上游不同版本 deb 包建立不同分支”。评估 tag vs 分支两种版本快照机制。
+
+### 对比
+| 维度 | tag（已有） | 分支 |
+|---|---|---|
+| 版本锚点权威性 | ✅ 不可变（发布后） | ❌ 可移动 |
+| 可见性/可发现性 | 一般（需主动查看） | ✅ `git branch -r` 一目了然 |
+| 跟踪旧版本 | `git checkout v3.2.0-1`（detached） | ✅ `git checkout versions/3.2.0`（具名分支） |
+| CI 重建旧版 | 需先打新 tag | ✅ Actions → 选分支 → Run workflow（workflow_dispatch） |
+| 维护成本 | 零（发布时已存在） | 低（发布时自动推送，见下） |
+
+### 决策
+1. **tag 仍为权威版本锚点**（v<pkgver>-<pkgrel>，不可变语义不变）。
+2. **每次 tag 发布时，release job 自动推送 `versions/<pkgver>` 快照分支**
+   （指向 tag 所在提交；`git branch -f` 幂等，重跑安全）。
+3. **不把 `versions/*` 加入自动构建触发器**（避免每次发布多跑一轮 CI）；
+   重建旧版 = 手动 workflow_dispatch 选该分支。
+4. 命名：`versions/3.2.0`（pkgver，不带 pkgrel）；同一 pkgver 的多次 rebuild
+   （-2、-3…）快照到同一分支（分支指向最新 tag 提交）。
+
+### 现状
+- `versions/3.2.0`：由 v3.2.0-1 tag 的 release job 自动创建（首次生效于修复后的 run）。
+- 后续版本发布自动创建对应分支。
+
+---
+
+## DR-004 上游版本监听自动化：检测自动、发布人工（Issue #27）
+
+### 设计
+`.github/workflows/watch-upstream.yml`：
+- **触发**：每日 03:23 UTC cron + `workflow_dispatch`（可指定版本强制检查）。
+- **探测**：官方滚动 latest redirect 接口 → 302 URL 解析版本号；
+  接口不可达时静默跳过（warning，明日重试），不误报。
+- **比较**：`sort -V`；仅当 new > cur 时动作（不回退、不重复）。
+- **动作**：自动开 Issue（标题含版本号去重；`upstream-update` 标签），
+  附下载 URL 与完整升级流程清单（参考 v3.3.0 先例）。
+
+### 边界（为什么不完全自动）
+1. **专有软件**：bump 意味着分发新版本上游二进制，需人工确认官方源/许可未变。
+2. **QA 门禁**：新版本可能改变 deb 结构（postinst/依赖/文件布局），
+   需人工 diff 分析与验证（V1–V6 + TC），CI 自动验证不能替代。
+3. **发布节奏**：tag/Release 是对外承诺，保留人工闸门。
+
+自动化覆盖“发现→建单→流程清单”，人工负责“确认→bump→验证→发布”。
+
+### 现状
+- watch-upstream.yml 已就位；首次实际探测待下次 cron/手动触发验证。

@@ -38,3 +38,15 @@ sudo pacman -U teleagent-3.2.0-1-x86_64.pkg.tar.zst
 ## 上游与许可
 
 TeleAgent 为专有软件（teleai.com.cn）。本仓库**不再分发任何上游二进制**——构建时从官方 CDN 下载并做 sha256 校验；唯一的上游文件改动是 desktop 文件 `Exec=` 行重写（与官方 deb postinst 行为一致）。详见 LICENSE.teleagent.txt 与 docs/02-technical.md。
+
+## 校验
+
+本 Release 附件产物的校验和见 **sha256sums.txt** 附件（CI 构建）。安装前校验：
+`sha256sum -c sha256sums.txt`（与所下载文件同目录）。
+
+本地 V1–V6 全项验证所用构建产物的 sha256 如下（供参考；与 CI 构建同源码同
+PKGBUILD，内容等价，字节级不保证一致）：
+
+```
+c4371e27e7c778c5701ee9d216fc74da0c3d40b447647a9003794c7400314d79  teleagent-3.2.0-1-x86_64.pkg.tar.zst
+```

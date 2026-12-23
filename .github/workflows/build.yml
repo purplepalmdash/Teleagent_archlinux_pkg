@@ -124,8 +124,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # tag 推送时：把构建产物传到对应 GitHub Release（用内置 GITHUB_TOKEN，
-  # 本地开发机零带宽）。Release 已存在时仅追加/替换资产。
+  # tag 推送时：把构建产物传到对应 GitHub Release（内置 GITHUB_TOKEN，
+  # 本地开发机零带宽），并推送 versions/<ver> 快照分支（#25）。
+  # Release 已存在时仅更新资产/正文。
+  # 教训（run #8）：手写 curl 资产上传被 4xx 拒绝；细粒度 PAT 资产上传恒 404
+  # （GitHub 已知限制，PAT 可建 Release 但不能传资产）。改用标准工具
+  # softprops/action-gh-release（GITHUB_TOKEN 久经考验，错误信息含 HTTP 状态/正文）。
   release:
     if: startsWith(github.ref, 'refs/tags/')
     needs: build
@@ -133,7 +137,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout (release notes / script)
+      - name: Checkout
         uses: actions/checkout@v7
 
       - name: Download package artifact
@@ -141,11 +145,39 @@ jobs:
         with:
           name: teleagent-3.2.0-1-x86_64
 
-      - name: Upload release assets (pkg + sha256sums.txt)
+      - name: Generate sha256sums.txt
+        run: |
+          sha256sum *.pkg.tar.zst > sha256sums.txt
+          cat sha256sums.txt
+
+      - name: Prepare release notes
+        id: meta
+        run: |
+          # 约定：发布说明文件名 = RELEASE_NOTES-<tag>.md（含 v 前缀，与 tag 名一致）
+          notes="RELEASE_NOTES-$GITHUB_REF_NAME.md"
+          if [ ! -f "$notes" ]; then
+            printf 'TeleAgent %s for Arch Linux\n\n详见仓库文档与 CI 构建日志。\n' "$GITHUB_REF_NAME" > "$notes"
+          fi
+          echo "body_path=$notes" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.pkg.tar.zst
+            sha256sums.txt
+          body_path: ${{ steps.meta.outputs.body_path }}
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          REPO: ${{ github.repository }}
+
+      - name: Snapshot versions/<ver> branch (#25)
+        # 每次发布自动推 versions/<pkgver> 快照分支：用户可 git checkout
+        # 跟踪旧版本；重建旧版 = Actions → 选该分支 → Run workflow。
+        # tag 仍是权威版本锚点，分支提供可见性与便捷跟踪（DR-003）。
         run: |
-          chmod +x scripts/upload-release.sh
-          ./scripts/upload-release.sh
+          ver="${GITHUB_REF_NAME#v}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git branch -f "versions/$ver" "$GITHUB_SHA"
+          git push origin "versions/$ver"

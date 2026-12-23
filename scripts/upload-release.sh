@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# 将构建产物上传到当前 tag 对应的 GitHub Release。
+# 将构建产物上传到当前 tag 对应的 GitHub Release（手动备用路径）。
 #
-# 设计：CI 的 release job 用内置 GITHUB_TOKEN（contents: write）执行本脚本，
-# 本地开发机零带宽；维护者也可手动运行（GH_TOKEN 换成自己的 PAT）。
+# 注意：CI 的 release job 已改用 softprops/action-gh-release（GITHUB_TOKEN）。
+# 本脚本仅供维护者手动发布时使用，且令牌有限制：
+#   - 细粒度 PAT **不能**上传 Release 资产（恒 404，GitHub 已知限制，
+#     尽管可创建 Release）——实测 2026-11；请用经典 PAT 或 gh auth。
+#   - GITHUB_TOKEN（CI 内置）理论上可用，但手写 curl 在 run #8 中被 4xx
+#     拒绝（未完全定性），故 CI 侧不再使用本脚本。
 #
 # 用法:
 #   GITHUB_TOKEN=*** TAG=v3.2.0-1 REPO=owner/repo ./scripts/upload-release.sh [pkg文件]
