@@ -14,22 +14,26 @@ Arch 系发行版用户无需 deb 兼容层即可安装运行。
 
 | 上游版本 | 打包状态 |
 |---|---|
-| TeleAgent 3.2.0 (x86_64) | ✅ 构建成功；V1–V6 验证全绿（2026-12-22）；P0 测试 6/7 过（余中文输入实测）；CI 已接入 |
+| TeleAgent 3.3.0 (x86_64) | ✅ 构建成功；V1–V6 验证全绿（2026-12-22）；TC-12 升级实测通过；**v3.3.0-1 Release（CI 自动构建发布）** |
+| TeleAgent 3.2.0 (x86_64) | ✅ 首个版本；V1–V6 验证全绿；P0 测试通过；v3.2.0-1 Release |
 
 CI：`.github/workflows/build.yml` 在官方 archlinux 容器内自动执行
 V1.1/V1.3/V1.4/V1.5 + V2 关键项检查并上传构建产物（14 天保留）。
+推送 `v*` tag 自动创建 GitHub Release（附 pkg + sha256sums.txt）并推
+`versions/<pkgver>` 快照分支（#25/#26）；`watch-upstream.yml` 每日
+探测上游新版本并自动开 Issue（#27）。
 
 ## 快速开始
 
 ```bash
 # 1. 获取官方 deb 并校验 sha256（不会把 deb 提交进仓库）
-./scripts/fetch-source.sh 3.2.0
+./scripts/fetch-source.sh 3.3.0
 
 # 2. 构建 pacman 包
 ./scripts/build.sh          # 等价于 makepkg -sfc
 
 # 3. 安装
-sudo pacman -U teleagent-3.2.0-1-x86_64.pkg.tar.zst
+sudo pacman -U teleagent-3.3.0-1-x86_64.pkg.tar.zst
 
 # 4. 启动
 teleagent
