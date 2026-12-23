@@ -97,8 +97,10 @@
    （-2、-3…）快照到同一分支（分支指向最新 tag 提交）。
 
 ### 现状
-- `versions/3.2.0`：由 v3.2.0-1 tag 的 release job 自动创建（首次生效于修复后的 run）。
-- 后续版本发布自动创建对应分支。
+- `versions/3.2.0`：2026-12-22 由维护者手动推送（指向 v3.2.0-1 tag 提交）。
+  release job 首次自动创建时误用完整 tag 名（`versions/3.2.0-1`），已修正为
+  pkgver 命名（去 pkgrel）并清理错误分支。
+- 后续版本发布由 release job 自动创建（`versions/3.3.0` 将由 v3.3.0-1 tag run 自动创建）。
 
 ---
 

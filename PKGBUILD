@@ -12,7 +12,7 @@
 #   aarch64: https://cdn01.teleai.com.cn/packages/<ver>/TeleAgent-<ver>-arm64.deb  (未启用)
 
 pkgname=teleagent
-pkgver=3.2.0
+pkgver=3.3.0
 pkgrel=1
 pkgdesc="TeleAgent 星辰超级智能体桌面版 — 中国电信自研 AI 办公助手（官方 .deb 自包含重打包）"
 arch=('x86_64')
@@ -68,7 +68,7 @@ source=(
     'LICENSE.teleagent.txt'
 )
 sha256sums=(
-    'af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74'
+    '7dc0a79d2c85250684374da7709758dfb90117d31fb7ef4b5a667fbba428c818'
     'SKIP'
     'SKIP'
     'SKIP'

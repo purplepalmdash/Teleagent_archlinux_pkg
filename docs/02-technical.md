@@ -250,7 +250,11 @@ update-alternatives 非 Arch 惯例 → 直接装 launcher；DE 快捷方式由 
 | `https://cdn01.teleai.com.cn/packages/<ver>/TeleAgent-<ver>-amd64.deb` | **版本锁定**，PKGBUILD source 采用（实测 3.2.0 存在，Content-Length 与本地包一致 394738632） |
 | `.../redirect/linux-arm64` → `packages/<ver>/TeleAgent-<ver>-arm64.deb` | aarch64 备用（本期不构建） |
 
-校验基线：3.2.0 amd64 sha256 = `af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74`。
+校验基线：
+- 3.2.0 amd64 sha256 = `af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74`
+- 3.3.0 amd64 sha256 = `7dc0a79d2c85250684374da7709758dfb90117d31fb7ef4b5a667fbba428c818`（2026-12-22 axel 实测下载后登记，443,726,744 字节）
+
+**3.3.0 vs 3.2.0 实测 diff**（Issue #24）：control 仅 Version/Installed-Size 变化（**依赖清单不变**）；postinst 不变；postrm +71 行（卸载时清理 UOS/deepin/麒麟用户桌面快捷方式——信创特定逻辑，Arch 按既定不移植策略不移植）；数据树 5368→5548（+180，全部为 `/opt/TeleAgent/resources/` 内部变更：node-pty prebuilds、ripgrep loong64、runtime-deps 元数据、skills 脚本重组）；runtimes.version.json 不变；desktop 文件不变。结论：**内容级更新，PKGBUILD 零结构改动**（仅 bump pkgver/sha256）。namcap E 级 6→0（3.2.0 的 python-* 误报被上游文件重组消除）。
 
 ## 7. 与 AUR `teleagent-bin` 的对比及本项目选型
 

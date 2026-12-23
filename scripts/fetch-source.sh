@@ -18,6 +18,7 @@ URL="https://cdn01.teleai.com.cn/packages/${VERSION}/TeleAgent-${VERSION}-${DEB_
 # 已知 sha256 基线表（新版本下载后请把实际值登记于此并同步 PKGBUILD）
 case "${VERSION}:${DEB_ARCH}" in
     3.2.0:amd64) EXPECT='af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74' ;;
+    3.3.0:amd64) EXPECT='7dc0a79d2c85250684374da7709758dfb90117d31fb7ef4b5a667fbba428c818' ;;
     *)            EXPECT='' ;;
 esac
 

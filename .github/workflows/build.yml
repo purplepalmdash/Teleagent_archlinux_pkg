@@ -176,7 +176,11 @@ jobs:
         # 跟踪旧版本；重建旧版 = Actions → 选该分支 → Run workflow。
         # tag 仍是权威版本锚点，分支提供可见性与便捷跟踪（DR-003）。
         run: |
+          # 命名 = versions/<pkgver>（去 pkgrel）：同一 pkgver 的多次 rebuild
+          # （-2、-3…）快照到同一分支（DR-003）。tag 格式 v<pkgver>-<pkgrel>，
+          # pkgver 不含连字符，故去最后一个 '-' 及其后缀即得 pkgver。
           ver="${GITHUB_REF_NAME#v}"
+          ver="${ver%-*}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git branch -f "versions/$ver" "$GITHUB_SHA"

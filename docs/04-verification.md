@@ -159,3 +159,18 @@ sudo pacman -R teleagent
 
 V1–V6 机器可判定项全部通过；剩余人工/桌面项（V4.7、V5.1、V5.5、V5.6、V7）
 归入 M4 测试阶段（Issue #17/#18）执行。
+
+### 3.3.0 升级验证记录（2026-12-22，Issue #24 / TC-12）
+
+- **deb**：axel 8 线程下载 443,726,744 字节，sha256 `7dc0a79d2c85250684374da7709758dfb90117d31fb7ef4b5a667fbba428c818` 与登记基线一致（`ar t` 结构完整）
+- **构建**：`teleagent-3.3.0-1-x86_64.pkg.tar.zst`（482MB；本地 sha256 `2f983f62af259be0631fa6a79ba0ab113db197389ca608b95ae5aa20bdbb82ec`）
+- **V1.4**：`pacman -Qip` → 3.3.0-1 / x86_64 / 26 依赖（与 3.2.0 完全一致）/ conflicts teleagent-bin
+- **V1.5**：namcap **E 级 0**（3.2.0 的 6 个 python-* 误报被上游文件重组消除，门禁白名单自然通过）
+- **V2 抽查**：/opt/TeleAgent 5510 文件（>5000 阈值）；chrome-sandbox setuid；desktop `Exec=` 改写；launcher shebang
+- **V4 / TC-12 升级**：`sudo pacman -U --noconfirm` 3.2.0-1 → 3.3.0-1（净增 19.54 MiB）：
+  - `pacman -Q teleagent` = 3.3.0-1
+  - `pacman -Qkk` = 5555 文件 **0 altered**
+  - `teleagent --version` exit 0
+  - MIME `x-scheme-handler/teleai-cowork` → teleagent.desktop 保留
+  - 3.3.0 新增 `resources/runtime-deps/python/{requirements.in,requirements.lock}` 就位
+- **注**：升级前正在运行的实例（用户实例）保留旧代码于内存，pacman 文件替换不影响运行中进程；重启后生效。

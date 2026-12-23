@@ -95,6 +95,19 @@ TC-01、TC-02、TC-03、TC-04、TC-05、TC-06、TC-11、TC-12、TC-13 + 验证�
 | TC-06 | ✅ PASS | 中文输入实测：用户在真实 GNOME 会话的 X11 实例对话输入框用 fcitx5 打中文，候选窗正常、上屏正确（用户确认 2026-11-07） |
 | TC-11 | PASS | 正常会话启动 → 登录成功（手机+验证码）；`completeLogin source=deeplink` 实证登录回调经 `teleai-cowork://` 协议路由 |
 
+### P1 结果（Issue #18，2026-12-22）
+
+| TC | 结果 | 证据/备注 |
+|---|---|---|
+| TC-07 ibus | ⚪ 环境 N/A | 本机无 ibus；注入逻辑已由启动器单元测试覆盖，待有 ibus 环境补真机路径 |
+| TC-08 托盘 | ⚪ 部分 | 仓库无 `libappindicator-gtk3`；降级路径验证（无库正常运行）；正向路径待有库机器补测 |
+| TC-09 自启 | ✅ PASS | `applications:autostart` 生效 |
+| TC-10 MIME | ✅ PASS | desktop MimeType + `xdg-mime query default` 实测 |
+| TC-12 升级 | ✅ PASS | 2026-12-22：3.2.0-1 → 3.3.0-1 `pacman -U` 升级，`pacman -Qkk` 5555 文件 0 altered，`--version` 正常，MIME 保留（详见 docs/04 §3.3.0 记录） |
+| TC-13 重装 | ✅ PASS | V6 + 二次安装实测 |
+| TC-14 离线 | 🔵 挂起 | 隔离方法踩坑已记录（单实例锁全局，`--user-data-dir` 不隔离）；方法已建立，待应用重启窗口执行 |
+| TC-15 userns | 🔵 挂起 | 环境已确认（`unprivileged_userns_clone=1`）；正面发现：沙箱不可用时应用拒绝启动而非静默降级 |
+
 ### 登录闪退诊断（2026-12-22 09:08:57，已定性）
 
 - 现象：用户在 FORCE_X11 测试遗留实例中输入手机号+验证码后闪退
