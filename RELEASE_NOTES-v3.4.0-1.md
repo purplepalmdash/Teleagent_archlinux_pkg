@@ -30,6 +30,7 @@ sudo pacman -U teleagent-3.4.0-1-x86_64.pkg.tar.zst   # pacman 自动处理版�
 
 - **CI 自动构建验证 ✅**（2026-12-31，run 52941514074，commit `49e1c05`）：archlinux 容器内 V1.1 SRCINFO 同步 / V1.3 构建 / V1.4 元数据（3.4.0-1 / x86_64 / 26 依赖 / conflicts teleagent-bin）/ V1.5 namcap **E 级 0** / V2 内容抽查（文件数、setuid、desktop Exec、launcher shebang）**全绿**，构建产物已上传 artifact（14 天保留）。
 - **本地 package() 全流程实测 ✅**：无 makepkg 环境下用真实 deb 解包执行打包脚本，8 项检查全过（详见 docs/04-verification.md 3.4.0 记录）。
+- **用户真机实测 ✅**（2026-12-31）：安装 3.4.0-1 后启动、中文输入、各项功能正常。
 - 3.3.0-1 轮 V1–V6 全绿、TC-12 升级实测通过（见 v3.3.0-1 Release）；3.4.0 为内容级更新，复用同一打包管线。
 
 ## 已知限制与说明

@@ -181,4 +181,5 @@ V1–V6 机器可判定项全部通过；剩余人工/桌面项（V4.7、V5.1、
 - **改动范围**：`PKGBUILD`（pkgver→3.4.0、sha256sums）、`.SRCINFO` 同步、`scripts/fetch-source.sh` 基线表、README 状态表与快速开始、`RELEASE_NOTES-v3.4.0-1.md`；依赖映射经主二进制 `readelf -d` NEEDED 复核无变化，**PKGBUILD 零结构改动**。
 - **CI 构建验证**（2026-12-31，run 52941514074，commit `49e1c05`）：archlinux 容器内 V1.1 SRCINFO 同步 / V1.3 构建 / V1.4 元数据（3.4.0-1 / x86_64 / 26 依赖 / conflicts teleagent-bin）/ V1.5 namcap E 级 0 / V2 内容抽查（文件数、setuid、desktop Exec、launcher shebang）**全绿**，构建产物已上传 artifact。
 - **本地 package() 全流程实测**（无 makepkg 环境，用真实 deb 解包执行打包脚本）：8 项检查全过——`/opt/TeleAgent` 4691 文件、chrome-sandbox 4755、desktop Exec 改写、launcher shebang、MIME 注册、LICENSE、hicolor 图标、changelog。
-- **待办（本轮未完成）**：本地 `makepkg -sfc` 产物级构建 + TC-12 升级实测（3.3.0-1 → 3.4.0-1）尚未执行；推送 `v3.4.0-1` tag 后由 CI release job 自动发布 Release。
+- **发布**：`v3.4.0-1` tag 推送后由 CI release job 自动发布 GitHub Release（pkg + sha256sums.txt），见 RELEASE_NOTES-v3.4.0-1.md。
+- **待办（本轮未完成）**：本地 `makepkg -sfc` 产物级构建 + TC-12 升级实测（3.3.0-1 → 3.4.0-1）；用户真机已实测 3.4.0-1 可用。
