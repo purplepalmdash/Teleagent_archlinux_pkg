@@ -14,7 +14,7 @@ Arch 系发行版用户无需 deb 兼容层即可安装运行。
 
 | 上游版本 | 打包状态 |
 |---|---|
-| TeleAgent 3.4.0 (x86_64) | 🚧 版本已对齐：PKGBUILD / .SRCINFO / fetch-source.sh 校验和已更新（deb sha256 `6c4c96a6…`），待 CI / 本地构建验证 |
+| TeleAgent 3.4.0 (x86_64) | ✅ CI 构建验证全绿（run 52941514074：V1.1/V1.3/V1.4/V1.5/V2 + namcap E 级 0）；本地 package() 全流程实测通过；**v3.4.0-1 Release（推送 tag 后 CI 自动发布）** |
 | TeleAgent 3.3.0 (x86_64) | ✅ 构建成功；V1–V6 验证全绿（2026-12-22）；TC-12 升级实测通过；**v3.3.0-1 Release（CI 自动构建发布）** |
 | TeleAgent 3.2.0 (x86_64) | ✅ 首个版本；V1–V6 验证全绿；P0 测试通过；v3.2.0-1 Release |
 

@@ -24,12 +24,12 @@ sudo pacman -U teleagent-3.4.0-1-x86_64.pkg.tar.zst
 sudo pacman -U teleagent-3.4.0-1-x86_64.pkg.tar.zst   # pacman 自动处理版本替换
 ```
 
-本 Release 附件即构建产物（CI 构建）；也可本地 `./scripts/build.sh` 从官方 CDN 重新构建（sha256 硬校验）。
+本 Release 附件即构建产物（CI 构建，run 52941514074 已验证全绿）；也可本地 `./scripts/build.sh` 从官方 CDN 重新构建（sha256 硬校验）。
 
 ## 验证状态
 
-- **CI 自动构建验证**：`.github/workflows/build.yml` 在 archlinux 容器内执行 V1.1/V1.3/V1.4/V1.5 + V2 关键项检查（本版本推送 tag 后由 release job 自动构建发布）。
-- **本地构建**：待执行（版本对齐轮尚未跑 `makepkg -sfc`，见 `docs/04-verification.md`）。
+- **CI 自动构建验证 ✅**（2026-12-31，run 52941514074，commit `49e1c05`）：archlinux 容器内 V1.1 SRCINFO 同步 / V1.3 构建 / V1.4 元数据（3.4.0-1 / x86_64 / 26 依赖 / conflicts teleagent-bin）/ V1.5 namcap **E 级 0** / V2 内容抽查（文件数、setuid、desktop Exec、launcher shebang）**全绿**，构建产物已上传 artifact（14 天保留）。
+- **本地 package() 全流程实测 ✅**：无 makepkg 环境下用真实 deb 解包执行打包脚本，8 项检查全过（详见 docs/04-verification.md 3.4.0 记录）。
 - 3.3.0-1 轮 V1–V6 全绿、TC-12 升级实测通过（见 v3.3.0-1 Release）；3.4.0 为内容级更新，复用同一打包管线。
 
 ## 已知限制与说明
