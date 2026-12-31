@@ -4,7 +4,7 @@
 # 但便于人工核对校验值与提前缓存）。产物 *.deb 已被 .gitignore 排除，绝不入库。
 set -euo pipefail
 
-VERSION="${1:-3.2.0}"
+VERSION="${1:-3.4.0}"
 
 case "$(uname -m)" in
     x86_64)  DEB_ARCH=amd64 ;;
@@ -19,6 +19,7 @@ URL="https://cdn01.teleai.com.cn/packages/${VERSION}/TeleAgent-${VERSION}-${DEB_
 case "${VERSION}:${DEB_ARCH}" in
     3.2.0:amd64) EXPECT='af9465435276e6f1a69f8781c504e66ef9ef1a880d5399606298f10199b5ac74' ;;
     3.3.0:amd64) EXPECT='7dc0a79d2c85250684374da7709758dfb90117d31fb7ef4b5a667fbba428c818' ;;
+    3.4.0:amd64) EXPECT='6c4c96a640165ce1b9466bd7fdc12c08cffadaf0f1824e90d01dc6c67a524460' ;;
     *)            EXPECT='' ;;
 esac
 

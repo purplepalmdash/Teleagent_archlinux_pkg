@@ -174,3 +174,9 @@ V1–V6 机器可判定项全部通过；剩余人工/桌面项（V4.7、V5.1、
   - MIME `x-scheme-handler/teleai-cowork` → teleagent.desktop 保留
   - 3.3.0 新增 `resources/runtime-deps/python/{requirements.in,requirements.lock}` 就位
 - **注**：升级前正在运行的实例（用户实例）保留旧代码于内存，pacman 文件替换不影响运行中进程；重启后生效。
+
+### 3.4.0 版本对齐记录（2026-12-31）
+
+- **deb**：本地 `TeleAgent-3.4.0-amd64.deb`（410,243,500 字节），sha256 `6c4c96a640165ce1b9466bd7fdc12c08cffadaf0f1824e90d01dc6c67a524460`；`ar t` 结构完整（control/data/md5sums/postinst/postrm），control `Depends`/`Recommends` 与 3.3.0 一致。
+- **改动范围**：`PKGBUILD`（pkgver→3.4.0、sha256sums）、`.SRCINFO` 同步、`scripts/fetch-source.sh` 基线表、README 状态表与快速开始、`RELEASE_NOTES-v3.4.0-1.md`；依赖映射经主二进制 `readelf -d` NEEDED 复核无变化，**PKGBUILD 零结构改动**。
+- **待办（本轮未完成）**：本地 `makepkg -sfc` 构建 + V1/V2 检查 + TC-12 升级实测尚未执行；推送 `v3.4.0-1` tag 后由 CI release job 自动构建验证（见 RELEASE_NOTES-v3.4.0-1.md）。
